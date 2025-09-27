@@ -73,7 +73,8 @@ app.patch('/menu/:id/availability', async (req, res) => {
   }
 });
 app.post('/menu', upload.single('gambar'), async (req, res) => {
-  const { nama, harga, kategori } = req.body;
+  let { nama, harga, kategori, desc } = req.body;
+  if (desc === undefined || desc === null) desc = '';
   let path_gambar = null;
   if (req.file) {
     path_gambar = path.join('uploads', req.file.filename);
@@ -83,8 +84,8 @@ app.post('/menu', upload.single('gambar'), async (req, res) => {
   }
   try {
     const result = await pool.query(
-      'INSERT INTO menu (nama, harga, kategori, path_gambar) VALUES ($1, $2, $3, $4) RETURNING *',
-      [nama, harga, kategori, path_gambar]
+      'INSERT INTO menu (nama, harga, kategori, path_gambar, deskripsi) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+      [nama, harga, kategori, path_gambar, desc]
     );
     res.status(201).json(result.rows[0]);
   } catch (err) {

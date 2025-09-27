@@ -1,7 +1,7 @@
 <template>
-  <v-app :style="{ background: '#F6EFEF' }">
+  <v-app :style="{ background: '#ffffff' }">
     <v-container fill-height fluid class="d-flex align-center justify-center">
-      <v-card class="pa-8" max-width="400" elevation="10" style="border-radius: 20px; background: #fff7f0;">
+      <v-card class="pa-8" max-width="400" elevation="10" style="border-radius: 25px; background: #ffffff;">
         <v-row justify="center" class="mb-6">
           <v-avatar size="64" class="mb-2" color="#704232">
             <v-icon size="40" color="white">fas fa-utensils</v-icon>

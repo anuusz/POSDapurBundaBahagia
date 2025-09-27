@@ -14,7 +14,7 @@ export default {
         name: '',
         desc: '',
         price: '',
-        img: ''
+        img: null
       },
       categories: [
         { name: 'Main Course', img: 'c1.png' },
@@ -25,13 +25,29 @@ export default {
         mainCourse: [],
         appetizer: [],
         drink: []
-      }
+      },
+      menuKey: {
+        'Main Course': 'mainCourse',
+        'Appetizer': 'appetizer',
+        'Drink': 'drink'
+      },
+  snackbar: false,
+  snackbarText: '',
+  showNotifDialog: false,
+  notifDialogText: '',
+  notifSuccess: false
     }
   },
   mounted() {
     this.fetchMenu();
   },
   methods: {
+    rupiah(number) {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR'
+      }).format(number);
+    },
     async fetchMenu() {
       try {
         const res = await fetch('http://localhost:3000/menu');
@@ -39,7 +55,7 @@ export default {
         this.menu.mainCourse = (data.MainCourse || []).map(item => ({
           id: item.id,
           name: item.nama,
-          desc: item.desc,
+          desc: item.deskripsi,
           price: item.harga,
           img: item.path_gambar ? `http://localhost:3000/${item.path_gambar.replace('\\','/')}` : '',
           available: item.available !== false
@@ -47,7 +63,7 @@ export default {
         this.menu.appetizer = (data.Appetizer || []).map(item => ({
           id: item.id,
           name: item.nama,
-          desc: item.desc,
+          desc: item.deskripsi,
           price: item.harga,
           img: item.path_gambar ? `http://localhost:3000/${item.path_gambar.replace('\\','/')}` : '',
           available: item.available !== false
@@ -55,7 +71,7 @@ export default {
         this.menu.drink = (data.Drink || []).map(item => ({
           id: item.id,
           name: item.nama,
-          desc: item.desc,
+          desc: item.deskripsi,
           price: item.harga,
           img: item.path_gambar ? `http://localhost:3000/${item.path_gambar.replace('\\','/')}` : '',
           available: item.available !== false
@@ -79,8 +95,10 @@ export default {
     },
     async addMenu() {
       if (!this.newMenu.name || !this.newMenu.desc || !this.newMenu.price || !this.newMenu.img) {
-        alert('Please fill all fields')
-        return
+        this.notifDialogText = 'Please fill all fields';
+        this.notifSuccess = false;
+        this.showNotifDialog = true;
+        return;
       }
 
       const formData = new FormData();
@@ -95,12 +113,16 @@ export default {
           method: 'POST',
           body: formData
         });
-        alert('Menu added successfully!');
-        this.newMenu = { name: '', desc: '', price: '', img: '' };
+        this.notifDialogText = 'Menu added successfully!';
+        this.notifSuccess = true;
+        this.showNotifDialog = true;
+        this.newMenu = { name: '', desc: '', price: '', img: null };
         this.showAddDialog = false;
         await this.fetchMenu();
       } catch (err) {
-        alert('Failed to add menu!');
+        this.notifDialogText = 'Failed to add menu!';
+        this.notifSuccess = false;
+        this.showNotifDialog = true;
       }
     }
   }
@@ -108,7 +130,7 @@ export default {
 </script>
 
 <template>
-  <v-app :style="{ background: '#F6EFEF' }">
+  <v-app :style="{ background: '#FFFFFF' }">
     <SideBar />
     <v-container>
       <v-toolbar color="rgba(0,0,0,0)" flat>
@@ -149,92 +171,64 @@ export default {
       <v-divider class="my-6"></v-divider>
       <v-row>
         <v-col cols="12">
-          <v-card flat class="rounded-lg mx-5 pa-5" style="background:#fff7f0;">
+          <v-card flat class="rounded-lg mx-5 pa-5" style="background:#FFFFFF;">
             <v-row justify="end" class="mb-4">
               <v-btn color="#704232" dark @click="showAddDialog = true">
                 <v-icon left>mdi-plus</v-icon> Add
               </v-btn>
             </v-row>
-            <div v-if="selectedCategory === 0">
-              <h3 class="mb-4">Main Course</h3>
-              <v-list>
-                <v-list-item v-for="item in menu.mainCourse" :key="item.name">
-                  <v-list-item-avatar>
-                    <v-img :src="item.img"></v-img>
-                  </v-list-item-avatar>
-                  <v-list-item-content>
-                    <v-list-item-title>{{ item.name }}</v-list-item-title>
-                    <v-list-item-subtitle>{{ item.desc }}</v-list-item-subtitle>
-                  </v-list-item-content>
-                  <v-list-item-action>
-                    <span class="font-weight-bold">{{ item.price }}</span>
-                  </v-list-item-action>
-                  <v-list-item-action>
-                    <v-switch
-                      v-model="item.available"
-                      :label="item.available ? 'Tersedia' : 'Tidak Tersedia'"
-                      @change="toggleAvailability(item)"
-                      color="#704232"
-                    ></v-switch>
-                  </v-list-item-action>
-                </v-list-item>
-              </v-list>
-            </div>
-            <div v-else-if="selectedCategory === 1">
-              <h3 class="mb-4">Appetizer</h3>
-              <v-list>
-                <v-list-item v-for="item in menu.appetizer" :key="item.name">
-                  <v-list-item-avatar>
-                    <v-img :src="item.img"></v-img>
-                  </v-list-item-avatar>
-                  <v-list-item-content>
-                    <v-list-item-title>{{ item.name }}</v-list-item-title>
-                    <v-list-item-subtitle>{{ item.desc }}</v-list-item-subtitle>
-                  </v-list-item-content>
-                  <v-list-item-action>
-                    <span class="font-weight-bold">{{ item.price }}</span>
-                  </v-list-item-action>
-                  <v-list-item-action>
-                    <v-switch
-                      v-model="item.available"
-                      :label="item.available ? 'Tersedia' : 'Tidak Tersedia'"
-                      @change="toggleAvailability(item)"
-                      color="#704232"
-                    ></v-switch>
-                  </v-list-item-action>
-                </v-list-item>
-              </v-list>
-            </div>
-
-            <div v-else>
-              <h3 class="mb-4">Drink</h3>
-              <v-list>
-                <v-list-item v-for="item in menu.drink" :key="item.name">
-                  <v-list-item-avatar>
-                    <v-img :src="item.img"></v-img>
-                  </v-list-item-avatar>
-                  <v-list-item-content>
-                    <v-list-item-title>{{ item.name }}</v-list-item-title>
-                    <v-list-item-subtitle>{{ item.desc }}</v-list-item-subtitle>
-                  </v-list-item-content>
-                  <v-list-item-action>
-                    <span class="font-weight-bold">{{ item.price }}</span>
-                  </v-list-item-action>
-                  <v-list-item-action>
-                    <v-switch
-                      v-model="item.available"
-                      :label="item.available ? 'Tersedia' : 'Tidak Tersedia'"
-                      @change="toggleAvailability(item)"
-                      color="#704232"
-                    ></v-switch>
-                  </v-list-item-action>
-                </v-list-item>
-              </v-list>
+            <div>
+              <h3 class="mb-4">{{ categories[selectedCategory].name }}</h3>
+              <v-simple-table dense>
+                <thead>
+                  <tr>
+                    <th>Gambar</th>
+                    <th>Nama Menu</th>
+                    <th>Deskripsi</th>
+                    <th>Harga</th>
+                    <th>Ketersediaan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="item in menu[menuKey[categories[selectedCategory].name]]" :key="item.id">
+                    <td><v-img :src="item.img" max-width="60" max-height="60" contain></v-img></td>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.desc }}</td>
+                    <td>{{ rupiah(item.price) }}</td>
+                    <td>
+                      <v-switch
+                        v-model="item.available"
+                        :label="item.available ? 'Tersedia' : 'Tidak Tersedia'"
+                        @change="toggleAvailability(item)"
+                        color="#704232"
+                        hide-details
+                      ></v-switch>
+                    </td>
+                  </tr>
+                </tbody>
+              </v-simple-table>
             </div>
           </v-card>
         </v-col>
       </v-row>
-      <v-dialog v-model="showAddDialog" max-width="500">
+  <v-dialog v-model="showAddDialog" max-width="500">
+      <v-dialog v-model="showNotifDialog" max-width="350">
+        <v-card class="pa-5" :style="notifSuccess ? 'text-align:center;' : ''">
+          <template v-if="notifSuccess">
+            <v-icon color="green" size="64" class="mb-2">mdi-check-circle</v-icon>
+            <div class="text-h6 font-weight-bold mb-2">{{ notifDialogText }}</div>
+            <v-btn color="green" dark @click="showNotifDialog = false">OK</v-btn>
+          </template>
+          <template v-else>
+            <v-card-title class="headline">Notifikasi</v-card-title>
+            <v-card-text>{{ notifDialogText }}</v-card-text>
+            <v-card-actions>
+              <v-spacer></v-spacer>
+              <v-btn color="#704232" text @click="showNotifDialog = false">OK</v-btn>
+            </v-card-actions>
+          </template>
+        </v-card>
+      </v-dialog>
         <v-card>
           <v-card-title class="headline brown--text">Add Menu</v-card-title>
           <v-card-text>

@@ -61,7 +61,7 @@
               <v-img :src="item.img" height="200" width="200" contain class="mt-3"></v-img>
               <v-card-title class="text-h6 text-center">{{ item.name }}</v-card-title>
               <v-card-subtitle class="text-center">{{ item.desc }}</v-card-subtitle>
-              <v-card-text class="text-center font-weight-bold">${{ item.price }}</v-card-text>
+              <v-card-text class="text-center font-weight-bold">{{ rupiah(item.price) }}</v-card-text>
             </v-card>
           </v-col>
         </v-row>
@@ -110,6 +110,12 @@ export default {
   name: 'Home',
   components: { SideBar, SideBarRight },
   methods: {
+    rupiah(number) {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR'
+  }).format(number);
+},
     openMenuModal(item) {
       this.selectedMenu = item;
       this.resetModalForm();

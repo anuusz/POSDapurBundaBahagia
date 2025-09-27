@@ -1,7 +1,7 @@
 <template>
     <v-navigation-drawer app color="white" right width="290" style="z-index: 3000;">
         <!-- User Info -->
-        <v-list subheader two-line class="mt-1">
+        <!-- <v-list subheader two-line class="mt-1">
             <v-list-item>
                 <v-list-item-avatar rounded>
                     <v-img src="https://cdn.vuetifyjs.com/images/lists/2.jpg"></v-img>
@@ -16,10 +16,10 @@
                     </v-badge>
                 </v-list-item-action>
             </v-list-item>
-        </v-list>
+        </v-list> -->
 
         <!-- Bills List -->
-        <strong class="ml-3">Bills</strong>
+        <strong class="ml-3 mt-10 d-block">Bills</strong>
         <v-list subheader two-line class="mt-1">
             <v-list-item v-for="(bill, idx) in bills" :key="idx">
                 <v-list-item-avatar rounded color="grey lighten-4">
@@ -33,20 +33,20 @@
                         <span v-if="bill.note">| Note: {{ bill.note }}</span>
                     </v-list-item-subtitle>
                 </v-list-item-content>
-                <v-list-item-action class="caption">${{ bill.price }}</v-list-item-action>
+                <v-list-item-action class="caption">{{ rupiah(bill.price) }}</v-list-item-action>
             </v-list-item>
         </v-list>
 
         <!-- Subtotal, Tax, Total -->
         <v-toolbar color="rgba(0,0,0,0)" flat>
-            <strong>Subtotal</strong><v-spacer></v-spacer><strong>${{ subtotal.toFixed(2) }}</strong>
+            <strong>Subtotal</strong><v-spacer></v-spacer><strong>{{ rupiah(subtotal) }}</strong>
         </v-toolbar>
         <v-toolbar color="rgba(0,0,0,0)" flat class="mt-n6">
-            <span>Tax(10%)</span><v-spacer></v-spacer><span>${{ tax.toFixed(2) }}</span>
+            <span>Tax(10%)</span><v-spacer></v-spacer><span>{{ rupiah(tax) }}</span>
         </v-toolbar>
         <v-divider class="mx-4"></v-divider>
         <v-toolbar color="rgba(0,0,0,0)" flat>
-            <strong>Total</strong><v-spacer></v-spacer><strong>${{ total.toFixed(2) }}</strong>
+            <strong>Total</strong><v-spacer></v-spacer><strong>{{ rupiah(total) }}</strong>
         </v-toolbar>
 
         <!-- Payment Method -->
@@ -126,6 +126,12 @@ export default {
         this.$root.$off('add-bill', this.addBill);
     },
     methods: {
+        rupiah(number) {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR'
+  }).format(number);
+},
         addBill(bill) {
             const idx = this.bills.findIndex(b => b.name === bill.name && b.level === bill.level && b.note === bill.note);
             if (idx !== -1) {

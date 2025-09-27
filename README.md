@@ -1,7 +1,7 @@
-# POS System for Coffee Shop (Vue.js + Express.js + PostgreSQL)
+# POS System for Dapur Bunda Bahagia (Vue.js + Express.js + PostgreSQL)
 
 ## Overview
-A Point of Sale (POS) web application for a coffee shop, built with:
+A Point of Sale (POS) web application for a Dapur Bunda Bahagia, built with:
 - **Frontend:** Vue.js + Vuetify
 - **Backend:** Express.js (Node.js)
 - **Database:** PostgreSQL
@@ -93,7 +93,7 @@ This system supports menu management, transaction history, authentication, and f
    ```bash
    npm run serve
    ```
-3. Open the app in your browser (usually at `http://localhost:8080`).
+3. Open the app in your browser (usually at `http://localhost:8080`)
 
 ---
 

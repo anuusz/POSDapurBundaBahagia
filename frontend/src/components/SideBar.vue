@@ -14,12 +14,14 @@
           </v-list-item-group>
       </v-list>
       <div style="position: absolute; bottom: 20px; margin-left: auto; margin-right: auto; left:0; right:0; text-align: center;">
-          <v-icon>fas fa-sign-out-alt</v-icon><br><span class="caption">Logout</span>
+          <v-btn icon @click="handleLogout" style="margin-bottom:4px;"><v-icon>fas fa-sign-out-alt</v-icon></v-btn><br>
+          <span class="caption" style="cursor:pointer;" @click="handleLogout">Logout</span>
       </div>
   </v-navigation-drawer>
 </template>
 
 <script>
+import { mapActions } from 'vuex';
 export default {
     data: () => ({
         selectedItem: 0,
@@ -32,10 +34,15 @@ export default {
         ],
     }),
     methods: {
+        ...mapActions(['logout']),
         navigate(item) {
             if (item.route) {
                 this.$router.push(item.route)
             }
+        },
+        handleLogout() {
+            this.logout();
+            this.$router.push('/login');
         }
     }
 }
